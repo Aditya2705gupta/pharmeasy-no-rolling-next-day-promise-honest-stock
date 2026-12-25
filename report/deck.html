@@ -2,42 +2,226 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>No rolling next-day promise: honest stock and dispatch status</title>
+  <title>Stop the rolling next-day date: honest order status for PharmEasy</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    /* Product deck: 16:9 landscape slides, one point per slide. check.sh prints it to report/report.pdf. */
+    /* Product deck: 16:9 landscape slides, one point each. check.sh prints it to report/report.pdf. */
     @page { size: 13.333in 7.5in; margin: 0; }
+    :root { --text: #0a1317; --text-2: #445564; --line: #dde3e9; --accent: #0d7a73; --soft: #e0f2f0; --neg: #b3112e; --neg-soft: #fbe3e6; --pos: #0d7a24; --pos-soft: #dff2e3; --today: #8a97a4; }
     * { box-sizing: border-box; }
-    body { margin: 0; font: 20px/1.4 Helvetica, Arial, sans-serif; color: #1c1e21; }
-    section { width: 13.333in; height: 7.5in; padding: 0.7in 0.8in; page-break-after: always; overflow: hidden;
-              display: flex; flex-direction: column; gap: 0.25in; }
+    body { margin: 0; font: 20px/1.45 Inter, Helvetica, Arial, sans-serif; color: var(--text); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    section { width: 13.333in; height: 7.5in; padding: 0.65in 0.8in 0.5in; page-break-after: always; overflow: hidden; display: flex; flex-direction: column; gap: 0.28in; }
     section:last-child { page-break-after: auto; }
-    h1 { font-size: 40px; margin: 0; line-height: 1.15; }
-    h2 { font-size: 30px; margin: 0; line-height: 1.2; }   /* the slide's point, as a full sentence */
-    .sub { color: #65676b; font-size: 18px; }
-    .cols { display: flex; gap: 0.5in; flex: 1; min-height: 0; }
+    h1 { font-size: 44px; margin: 0; line-height: 1.12; letter-spacing: -.02em; max-width: 10in; }
+    h2 { font-size: 32px; margin: 0; line-height: 1.2; letter-spacing: -.015em; max-width: 11in; }
+    p { margin: 0; }
+    .sub { color: var(--text-2); font-size: 19px; }
+    .n { font-size: 13px; color: var(--text-2); }
+    .cols { display: flex; gap: 0.45in; flex: 1; min-height: 0; align-items: flex-start; }
     .cols > * { flex: 1; min-width: 0; }
-    img { max-width: 100%; max-height: 4.6in; object-fit: contain; border: 1px solid #e4e6eb; border-radius: 8px; }
-    blockquote { margin: 0; padding-left: 16px; border-left: 3px solid #0866ff; color: #444; }
-    table { border-collapse: collapse; font-size: 17px; }
-    th, td { border-bottom: 1px solid #e4e6eb; padding: 6px 12px; text-align: left; }
-    footer { margin-top: auto; font-size: 13px; color: #65676b; }
+    .shot { display: flex; flex-direction: column; gap: 8px; }
+    .shot img { width: 100%; max-height: 3.9in; object-fit: contain; object-position: top left; border: 1px solid var(--line); border-radius: 10px; }
+    .shot span { font-size: 14px; color: var(--text-2); }
+    blockquote { margin: 0 0 18px; padding: 4px 0 4px 18px; border-left: 3px solid var(--accent); font-size: 22px; }
+    blockquote cite { display: block; font-style: normal; font-size: 14px; color: var(--text-2); margin-top: 6px; }
+    table { border-collapse: collapse; font-size: 18px; width: 100%; font-variant-numeric: tabular-nums; }
+    th, td { border-bottom: 1px solid var(--line); padding: 9px 12px; text-align: left; }
+    th { font-size: 15px; color: var(--text-2); font-weight: 600; }
+    td.r, th.r { text-align: right; }
+    td.good { color: var(--pos); font-weight: 700; } td.bad { color: var(--neg); font-weight: 700; }
+    footer { margin-top: auto; font-size: 13px; color: var(--text-2); }
+    .big { font-size: 96px; font-weight: 700; line-height: 1; letter-spacing: -.03em; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .chain { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+    .chain li { display: grid; grid-template-columns: 0.55in 1fr; gap: 14px; align-items: start; font-size: 20px; }
+    .chain b.k { width: 0.42in; height: 0.42in; border-radius: 50%; background: var(--soft); color: var(--accent); display: grid; place-items: center; font-size: 16px; }
+    .chain small { display: block; font-size: 14px; color: var(--text-2); }
+    .row { display: flex; align-items: center; gap: 0; flex-wrap: nowrap; }
+    .row .lab { width: 0.9in; font-weight: 700; font-size: 16px; color: var(--text-2); }
+    .row .lab.fix { color: var(--pos); }
+    .chip { font-size: 16px; padding: 10px 14px; border-radius: 10px; background: #eef2f5; position: relative; margin-right: 34px; max-width: 2.1in; line-height: 1.25; }
+    .chip:not(:last-child)::after { content: ""; position: absolute; right: -26px; top: 50%; width: 18px; height: 2px; background: #9aa6b2; }
+    .chip.bad { background: var(--neg-soft); color: var(--neg); }
+    .chip.new { background: var(--text); color: #fff; font-weight: 600; }
+    .chip.good { background: var(--pos-soft); color: var(--pos); font-weight: 600; }
+    .opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .opt { border: 1.5px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+    .opt b { display: block; font-size: 19px; }
+    .opt span { font-size: 15px; color: var(--text-2); }
+    .opt.main { border-color: var(--accent); }
+    ul.tight { margin: 0; padding-left: 22px; } ul.tight li { margin-bottom: 10px; }
+    .bars { display: grid; gap: 14px; }
+    .bar { display: grid; grid-template-columns: 2.1in 1fr 0.8in; gap: 12px; align-items: center; font-size: 16px; }
+    .bar i { display: block; height: 22px; border-radius: 4px; }
+    .bar i.t { background: var(--today); } .bar i.f { background: var(--accent); }
+    .bar b { text-align: right; font-variant-numeric: tabular-nums; }
+    .title { justify-content: center; }
+    .title .sub { max-width: 9in; }
   </style>
 </head>
 <body>
-  <!-- 10–12 slides. Headline = the point. Few words, one real screen or one chart per slide. -->
-  <section>
-    <h1>No rolling next-day promise: honest stock and dispatch status</h1>
-    <p class="sub">An independent product case study on Pharmeasy by Aditya Gupta, NSUT.</p>
-    <footer>Not affiliated with or endorsed by Pharmeasy.</footer>
+  <section class="title">
+    <p class="n">Product case study, synthetic data</p>
+    <h1>Stop the rolling next-day date: tell PharmEasy patients what is out of stock on day one</h1>
+    <p class="sub">An honest order status for medicine orders that miss their first promise. Independent work by Aditya Gupta, B.Tech, NSUT.</p>
+    <footer>Built with public information only. Not affiliated with or endorsed by PharmEasy. All order numbers are synthetic.</footer>
   </section>
-  <section><h2>REPLACE: the problem, in one sentence</h2></section>
-  <section><h2>REPLACE: who feels it</h2><!-- 2–3 real review quotes from RESEARCH.md, with sources --></section>
-  <section><h2>REPLACE: where it happens in the journey</h2><!-- real screens from report/screens/ --></section>
-  <section><h2>REPLACE: the root cause</h2><!-- the why chain, with evidence --></section>
-  <section><h2>REPLACE: the fix</h2><!-- one feature to add, change or remove; before and after --></section>
-  <section><h2>REPLACE: try the prototype</h2><!-- screenshot + live link --></section>
-  <section><h2>REPLACE: how we know it worked</h2><!-- success metric, guardrail, A/B plan, sizing from the code --></section>
-  <section><h2>REPLACE: risks and trade-offs</h2></section>
-  <section><h2>REPLACE: what I'd do next</h2><!-- and how I used AI, and how I checked it --></section>
+
+  <section>
+    <h2>When a partner pharmacy is out of stock, the order screen keeps saying "arrives tomorrow"</h2>
+    <div class="cols">
+      <div>
+        <p class="big">10.2%</p>
+        <p class="sub" style="margin-top:12px">of 20,000 synthetic orders miss the first promised date (89.8% dispatched on time). 88.5% of those misses are partner stockouts, the rest prescription checks.</p>
+      </div>
+      <div>
+        <ul class="tight">
+          <li>PharmEasy B2C is a marketplace: medicines are sold through third-party retail pharmacies, so stock truth sits with partners (API Holdings Q1 FY27 investor presentation).</li>
+          <li>Every product page shows a precise slot, such as "Today, 2:00 pm to 3:00 pm", with no stock or pharmacy signal (my app walk, 26 Dec 2026).</li>
+          <li>B2C ran near breakeven in Q2 FY27 (EBITDA loss about ₹2.5 crore on about ₹356.6 crore revenue, ShareSaathi), so every refund and support contact counts.</li>
+        </ul>
+      </div>
+    </div>
+    <footer>Sample: data/orders.csv, query promise_kept_by_city and delay_causes in sql/queries.sql.</footer>
+  </section>
+
+  <section>
+    <h2>A patient waiting on medicine is told every day that it arrives tomorrow</h2>
+    <div class="cols">
+      <div>
+        <blockquote>"Ordered medicine and the estimated delivery was shown for the next day. But the medicine never got dispatched after 5 days. Every day the system updates to show delivery the next day. If they don't have stock, the app should at least notify 'out of stock' and not keep the customer hanging."<cite>Google Play review of the PharmEasy app, via RESEARCH.md</cite></blockquote>
+      </div>
+      <div>
+        <blockquote>"No easy way to reach support, they have made it a maze to try get help."<cite>Google Play review, 11 Dec 2026</cite></blockquote>
+        <p class="sub">A medicine order is not a normal parcel. For a chronic patient on a monthly refill, a silent delay can mean missed doses, and the next refill goes to a chemist or a rival app.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>The app promises a precise slot on every product, and help only repeats it</h2>
+    <div class="cols">
+      <div class="shot"><img src="screens/08_pdp_top.png" alt="Telma 40 product page: Delivery by Today, 2:00 pm to 3:00 pm"><span>Prescription tablet: "Today, 2:00 pm to 3:00 pm", seen at 01:35 AM</span></div>
+      <div class="shot"><img src="screens/20_pdp_rare.png" alt="Ozempic product page: Delivery by Today, before 11:00 pm"><span>₹8,099 cold-chain pen: "Today, before 11:00 pm", no stock signal</span></div>
+      <div class="shot"><img src="screens/31_help_when_receive.png" alt="Help answer: arrives within the estimated delivery date shown at checkout"><span>Help: nothing on what happens when the date passes</span></div>
+    </div>
+    <footer>Cropped screens from my walk through the Android app, 26 Dec 2026. Pincode removed.</footer>
+  </section>
+
+  <section>
+    <h2>The app's own steps can break the slot, and the only way out is chat</h2>
+    <div class="cols">
+      <div class="shot"><img src="screens/35_rx_upload.png" alt="Prescription order: step 2, call our pharmacist, important to complete your order"><span>Prescription orders need a pharmacist call, yet the slot does not move</span></div>
+      <div class="shot"><img src="screens/32_help_still_need.png" alt="How would you like to contact us: Chat only"><span>"Still need help?" leads only to chat, 6 taps from home</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>The root cause: the date is a promise from the platform, but the stock belongs to the partner</h2>
+    <ol class="chain">
+      <li><b class="k">1</b><span>The customer sees "tomorrow" again and again.<small>Review quote, slide 3</small></span></li>
+      <li><b class="k">2</b><span>Why? The tracking screen recalculates the date daily instead of changing state when dispatch is missed.<small>"Every day the system updates to show delivery the next day"</small></span></li>
+      <li><b class="k">3</b><span>Why? The slot is one blanket promise, not computed from the item's stock at a pharmacy.<small>Same slot for a prescription drug, a supplement and 3 strips (teardown screens 08, 12, 34)</small></span></li>
+      <li><b class="k">4</b><span>Why? Stock truth sits with third-party partner pharmacies, not with PharmEasy.<small>Marketplace model, Q1 FY27 investor presentation</small></span></li>
+      <li><b class="k">5</b><span>So nobody owns "the promise has failed". Help has no topic for it and the customer has to chase chat.<small>Help screens 30 to 32</small></span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>The fix: when dispatch is missed, the screen changes state and offers three choices</h2>
+    <div class="row"><span class="lab">Today</span><span class="chip">"Arrives tomorrow"</span><span class="chip bad">Not dispatched</span><span class="chip bad">Date rolls again</span><span class="chip bad">Chases chat</span><span class="chip bad">Cancels, buys elsewhere</span></div>
+    <div class="row"><span class="lab fix">Fix</span><span class="chip">"Arrives tomorrow"</span><span class="chip">Promise missed</span><span class="chip new">Notice: 1 item out of stock, new date</span><span class="chip">Patient chooses</span><span class="chip good">Medicine arrives, rest refunded</span></div>
+    <div class="opts">
+      <div class="opt main"><b>Ship what is ready now</b><span>Refund the missing item</span></div>
+      <div class="opt"><b>Wait for the full order</b><span>On the partner's restock date, or "no date yet"</span></div>
+      <div class="opt"><b>Cancel the order</b><span>Full refund, no charge</span></div>
+    </div>
+    <p class="sub">The same notice goes out as a push, so the patient never has to ask support. The lab-test side already makes this kind of promise: "if delayed, your tests are FREE" (screen 24).</p>
+  </section>
+
+  <section>
+    <h2>Try it: one order, played day by day, with today's app and the fix side by side</h2>
+    <div class="cols">
+      <div class="shot" style="flex:0 0 3.2in"><iframe src="../app/index.html#day1" title="Prototype: the order screen on the first late day with three choices" style="width:380px;height:740px;border:0;transform:scale(.62);transform-origin:top left;margin-bottom:-280px"></iframe><span>Prototype, phone width</span></div>
+      <div>
+        <ul class="tight">
+          <li><b>Customer view:</b> a PharmEasy-style order screen. Tap "Next day". On day one the screen names the missing item, gives the restock date and offers the three choices.</li>
+          <li><b>Today's app:</b> the same order shows "arriving tomorrow" each day until it ships 3 days late.</li>
+          <li><b>Team view:</b> filter by city, patient and reason; every number recomputes from the sample orders.</li>
+        </ul>
+        <p class="sub" style="margin-top:12px">Live link in the README. Synthetic data.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>In the simulation, honest status cuts support contacts per 100 delayed orders from 80.6 to 7.9</h2>
+    <table>
+      <thead><tr><th>2,032 delayed orders, same orders under both policies</th><th class="r">Today: rolling date</th><th class="r">Fix: honest status</th></tr></thead>
+      <tbody>
+        <tr><td>Support contacts per 100 delayed orders</td><td class="r">80.6</td><td class="r good">7.9</td></tr>
+        <tr><td>Orders fully cancelled</td><td class="r">35.3%</td><td class="r good">15.5%</td></tr>
+        <tr><td>Cancelled on the first late day</td><td class="r">11.3%</td><td class="r bad">14.2%</td></tr>
+        <tr><td>Days left without an answer, average</td><td class="r">2.22</td><td class="r good">0.08</td></tr>
+        <tr><td>Refunds per 1,000 orders</td><td class="r">₹27,917</td><td class="r good">₹22,676</td></tr>
+        <tr><td>Lost repeat orders per 1,000 orders (expected, 90 days)</td><td class="r">₹17,697</td><td class="r good">₹5,937</td></tr>
+      </tbody>
+    </table>
+    <footer>Synthetic. Contact, cancel, choice and repeat rates are my assumptions (simulate.py); query policy_compare in sql/queries.sql.</footer>
+  </section>
+
+  <section>
+    <h2>How we would know it worked: an A/B test on orders that miss their first promise</h2>
+    <div class="cols">
+      <div>
+        <ul class="tight">
+          <li><b>Success metric:</b> support contacts per 100 delayed orders.</li>
+          <li><b>Guardrails:</b> full cancellations of delayed orders, and the 90-day repeat-order rate of those customers.</li>
+          <li><b>Also watch:</b> share of orders dispatched by the first promised date (89.8% in the sample). The fix does not change it; it changes what happens after a miss.</li>
+        </ul>
+      </div>
+      <div>
+        <ul class="tight">
+          <li><b>Variant:</b> honest status and push on the first missed day. Control: today's rolling date.</li>
+          <li><b>Unit:</b> the customer, 50/50, so a repeat order stays in the same arm.</li>
+          <li><b>Duration:</b> 4 weeks of orders, then 90 days of repeat tracking.</li>
+          <li><b>Decision:</b> ship if contacts fall by at least a third and full cancellations do not rise.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>The trade-off: more patients cancel on day one, but far fewer cancel angry later</h2>
+    <div class="bars">
+      <div class="bar"><span>Cancel on day 1, today</span><i class="t" style="width:32%"></i><b>11.3%</b></div>
+      <div class="bar"><span>Cancel on day 1, fix</span><i class="f" style="width:40.2%"></i><b>14.2%</b></div>
+      <div class="bar"><span>Cancel at any point, today</span><i class="t" style="width:100%"></i><b>35.3%</b></div>
+      <div class="bar"><span>Cancel at any point, fix</span><i class="f" style="width:43.9%"></i><b>15.5%</b></div>
+    </div>
+    <ul class="tight">
+      <li><b>Restock dates can be wrong.</b> The simulation trusts the partner's date. A late second date costs trust twice, so the screen must say "no date yet" rather than guess.</li>
+      <li><b>Partial refunds add work</b> for pharmacy operations and finance. Start with orders where the missing item is a single line.</li>
+      <li><b>The rates are mine, not PharmEasy's.</b> The A/B test is what proves or kills this.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Next: widen the promise at checkout only where partner stock is weak</h2>
+    <div class="cols">
+      <div>
+        <p class="big">14.0% vs 3.9%</p>
+        <p class="sub" style="margin-top:12px">stockout rate for orders at the quarter of partners with the weakest shelf fill, against the strongest quarter (synthetic, query miss_rate_by_partner_band).</p>
+      </div>
+      <div>
+        <ul class="tight">
+          <li>Predict dispatch risk at checkout from partner, pin code and item history, and show a wider honest window only where risk is high.</li>
+          <li>Add a help topic "My order is late or not dispatched" that opens the same status screen.</li>
+          <li><b>How I used AI:</b> Claude wrote the generator, simulation, SQL and prototype. I checked that the prototype's numbers match the SQL output and tested the refund rules by hand.</li>
+        </ul>
+      </div>
+    </div>
+    <footer>Not affiliated with or endorsed by PharmEasy. Synthetic data, illustrative findings.</footer>
+  </section>
 </body>
 </html>

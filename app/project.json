@@ -1,0 +1,28 @@
+{
+  "track": "product",
+  "teardown": "phone",
+  "dataSource": {
+    "kind": "synthetic",
+    "urls": [],
+    "why": "PharmEasy's order, stock and support data is not public. 20,000 synthetic orders are shaped to public facts (a marketplace fulfilled by partner pharmacies, a next-day slot on every product page) and labelled synthetic."
+  },
+  "title": "Stop the rolling next-day date: tell PharmEasy patients what is out of stock on day one",
+  "summary": "PharmEasy reviewers say an undispatched order shows 'arrives tomorrow' every day for days. I built an order-tracking screen that names the out-of-stock item, gives the partner's real new date and offers ship-what-is-ready, wait or cancel. In a simulation of 2,032 delayed synthetic orders, support contacts fall from 80.6 to 7.9 per 100.",
+  "pitch": "Your reviewers describe a delivery date that rolls to 'tomorrow' for five days. I built an honest order-status screen for out-of-stock items; in my synthetic simulation it cuts support contacts from 80.6 to 7.9 per 100 delayed orders.",
+  "headlineMetric": "Support contacts per 100 delayed orders 80.6 → 7.9 (synthetic simulation)",
+  "skills": [
+    "SQL",
+    "Python",
+    "Simulation",
+    "AI prototyping",
+    "Customer empathy",
+    "Product thinking",
+    "Business analysis"
+  ],
+  "intro": {
+    "problem": "When a partner pharmacy is out of stock, the PharmEasy order screen keeps saying 'arrives tomorrow' and never says why.",
+    "evidence": "A Google Play reviewer: the date showed next day for 5 days with no dispatch and no out-of-stock notice.",
+    "solution": "On the first missed day the order screen names the missing item, gives the real new date and offers ship what is ready, wait or cancel.",
+    "tryFirst": "Tap \"Next day\" beside the phone, then pick one of the three options."
+  }
+}
