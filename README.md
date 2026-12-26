@@ -3,7 +3,7 @@
 An independent project on **PharmEasy**, built with public information by Aditya Gupta, B.Tech, NSUT.
 It is not affiliated with or endorsed by PharmEasy.
 
-**Live prototype:** {{LIVE_URL}}  |  **Deck:** [report/report.pdf](report/report.pdf)
+**Live prototype:** https://pharmeasy-no-rolling-next-day-promi.vercel.app  |  **Deck:** [report/report.pdf](report/report.pdf)
 
 > Synthetic data, generated to match public facts. Findings are illustrative, not the company's real numbers.
 
